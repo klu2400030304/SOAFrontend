@@ -1,0 +1,16 @@
+#!/bin/sh
+# CertiVerify Maven Wrapper for macOS/Linux/Git Bash. Downloads Apache Maven once into ~/.m2/wrapper.
+set -e
+BASEDIR=$(cd "$(dirname "$0")" && pwd)
+MAVEN_VERSION=3.9.9
+DIST_URL=$(grep '^distributionUrl=' "$BASEDIR/.mvn/wrapper/maven-wrapper.properties" | cut -d= -f2-)
+WRAPPER_DIR="$HOME/.m2/wrapper/dists/apache-maven-$MAVEN_VERSION"
+MVN="$WRAPPER_DIR/apache-maven-$MAVEN_VERSION/bin/mvn"
+if [ ! -x "$MVN" ]; then
+  echo "[mvnw] First run: downloading Apache Maven $MAVEN_VERSION ..."
+  mkdir -p "$WRAPPER_DIR"
+  curl -fsSL "$DIST_URL" -o "$WRAPPER_DIR/maven.zip"
+  unzip -q -o "$WRAPPER_DIR/maven.zip" -d "$WRAPPER_DIR"
+  rm -f "$WRAPPER_DIR/maven.zip"
+fi
+exec "$MVN" -f "$BASEDIR/pom.xml" "$@"
